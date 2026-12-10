@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anuncios activos en Meta</title>
+<meta name="claude:search" content="Tablero en línea de los anuncios de Meta para el equipo comercial: una tarjeta por oferta con miniatura, destino, fecha de viaje y saludo automático de WhatsApp, con filtros por negocio, estado y mes de viaje. Incluye una vista de resultados con conversaciones, inversión y costo por conversación por fechas, y los anuncios que los trajeron. Parecido a un catálogo de ofertas con un tablero de resultados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta diaria, serena y clara; nada que alarme
+   IDEA: el tablón de ofertas de una agencia: cada oferta es un pase de abordar con su talón (el saludo)
+   PICTURE: la galería de pases con la pieza real del anuncio; en Resultados, la barra de días y la tabla de ofertas
+   COLOUR and TYPE: azul océano profundo en la franja, blanco, tinta casi negra, un turquesa suave de apoyo; Outfit + Figtree
+   LAYOUT: franja con pestañas y negocio, barra de filtros fija, rejilla o tablero, pendientes solo para marketing */
+:root{color-scheme:light dark;--sea:#123a5c;--sea2:#1d5a8c;--sky:light-dark(#e6f0f8,#1c2a36);--bg:light-dark(#f2f4f6,#0f1215);--card:light-dark(#fff,#191c20);--ink:light-dark(#16191d,#eceef1);--mute:light-dark(#596069,#a3a9b1);--line:light-dark(#e0e4e8,#2b3036);--soft:light-dark(#f6f8fa,#20242a);--ok:light-dark(#11704a,#62d39f);--accent:light-dark(#1d5a8c,#7db6e6);--c-mde:light-dark(#1d5a8c,#5ea3dd);--c-bog:light-dark(#8a94a3,#9aa4b2);--c-ag:light-dark(#2f8f86,#4fc1b5);--pay:light-dark(#d98a1c,#e0a24a);--payBg:light-dark(#fff4e2,#3a2a12);--payInk:light-dark(#7a4300,#f3c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #8cc3ef;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:#fff;padding:24px 0 0}
+.top .row1{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.brand{font-size:14px;color:#cfe0ee;margin-bottom:8px}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
+.stamp{margin-top:8px;font-size:15px;color:#dbe7f1}
+.tabs{display:flex;gap:4px;margin-top:20px}
+.tab{border:0;background:transparent;color:#dbe7f1;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:600;font-size:16px;min-height:46px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.biz{display:flex;flex-wrap:wrap;gap:6px}
+.biz button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.biz button[aria-pressed=true]{background:#fff;color:var(--sea);border-color:#fff;font-weight:700}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row1">
+      <div>
+        <div class="brand">Apple Travel · Marketing</div>
+        <h1>Anuncios en Meta</h1>
+        <div class="stamp" id="stamp">Cargando…</div>
+      </div>
+      <div class="biz" id="biz" role="group" aria-label="Negocio"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tA" aria-selected="true" data-v="ads">Anuncios</button>
+      <button class="tab" role="tab" id="tR" aria-selected="false" data-v="res">Dashboard de resultados</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(0,0,0,.3)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;padding-bottom:12px}
+.search{flex:1 1 300px;position:relative}
+.search input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);padding:0 40px 0 14px;font-size:16px}
+.search input:focus,.ctl:focus{border-color:var(--accent);outline:none}
+.search button{position:absolute;right:4px;top:4px;width:38px;height:38px;border:0;background:none;cursor:pointer;color:var(--mute);font-size:20px}
+.ctl{height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);padding:0 10px;font-size:15px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;height:46px}
+.seg button{border:0;background:var(--soft);padding:0 14px;cursor:pointer;font-size:15px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--sea2);color:#fff}
+.chip{height:46px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;cursor:pointer;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sea2);color:#fff;border-color:var(--sea2)}
+.dates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dates label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.count{max-width:1240px;margin:18px auto 6px;padding:0 max(4vw,16px);color:var(--mute);font-size:15px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.count b{color:var(--ink)}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;font-weight:600;padding:0;min-height:30px}
+@media(max-width:700px){.bar{position:static}.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.search,.dates,.seg{grid-column:1/-1}.seg button{flex:1}.ctl,.chip{width:100%;font-size:14px;padding:0 8px}.dates label{flex:1}.dates input{flex:1;width:100%}}
+</style>
+<nav class="bar" aria-label="Filtros">
+  <div class="wrap" id="barAds">
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" placeholder="Busca destino o código, o pega el saludo del cliente" aria-label="Buscar">
+      <button id="qx" aria-label="Borrar búsqueda" hidden>×</button>
+    </div>
+    <div class="seg" role="group" aria-label="Estado" id="stSeg">
+      <button data-s="on" aria-pressed="true">Activos</button><button data-s="off" aria-pressed="false">Apagados</button><button data-s="all" aria-pressed="false">Todos</button>
+    </div>
+    <select id="month" class="ctl" aria-label="Mes de viaje"><option value="">Todo mes de viaje</option></select>
+    <button class="chip" id="fSoon" aria-pressed="false">Sale en 30 días</button>
+  </div>
+  <div class="wrap" id="barRes" hidden>
+    <div class="dates">
+      <label>Desde <input type="date" id="dFrom" class="ctl"></label>
+      <label>Hasta <input type="date" id="dTo" class="ctl"></label>
+    </div>
+    <div class="seg" role="group" aria-label="Periodos rápidos" id="presets">
+      <button data-p="y">Ayer</button><button data-p="7">Últimos 7 días</button><button data-p="m">Todo el mes</button>
+    </div>
+  </div>
+</nav>
+<div class="count" id="count"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding-bottom:28px}
+.pass{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:0 10px 26px -22px rgba(0,0,0,.5)}
+.pass.off{opacity:.72}
+.shot{position:relative;aspect-ratio:4/5;background:var(--soft);cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;text-align:left;color:#fff;background:linear-gradient(160deg,#2b6ea3 0%,#123a5c 75%)}
+.ph[data-l=BOG]{background:linear-gradient(160deg,#4b5563 0%,#1f2329 75%)}
+.ph[data-l=AG]{background:linear-gradient(160deg,#2f8f86 0%,#145049 75%)}
+.ph span{font-size:14px;font-weight:600;margin-top:8px}
+.tags{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:#16191d}
+.tag.l{background:#16191d;color:#fff}.tag.g{background:#e7e9ec;color:#3b4148}.tag.m{background:#dff3ea;color:#0b5c3a}.tag.s{background:#e3eef8;color:#123a5c}
+.body{padding:14px 16px 4px;display:flex;flex-direction:column;gap:8px;flex:1}
+.code{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.body h2{font-size:21px;font-weight:700}
+.when{font-weight:600;font-size:15px;display:flex;gap:6px;align-items:baseline}
+.when svg{flex:none;align-self:center}
+.stub{margin-top:auto;border-top:2px dashed var(--line);position:relative;padding:12px 16px 14px;background:var(--soft)}
+.stub::before,.stub::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.stub::before{left:-11px}.stub::after{right:-11px}
+.stub p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.stub p.none{color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copy{min-height:40px;border:0;border-radius:10px;background:var(--sea2);color:#fff;font-weight:600;padding:0 14px;cursor:pointer}
+.copy:hover{background:var(--sea)}.copy.done{background:var(--ok)}
+.more{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;cursor:pointer;font-size:14px}
+.wa{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:36px 24px;text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:8px}
+</style>
+<main class="wrap">
+  <section id="vAds"><h2 class="sr">Ofertas</h2><div class="grid" id="grid" aria-live="polite"></div></section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:4px 0 18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi small{color:var(--mute);font-size:14px}
+.kpi b{display:block;font:800 clamp(26px,3vw,36px)/1.1 Outfit,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;margin-bottom:18px}
+.panel h2{font-size:20px;margin-bottom:12px}
+.days{display:flex;gap:6px;align-items:flex-end;height:220px;overflow-x:auto;padding-top:22px}
+.days{height:250px;padding-top:8px}
+.day{flex:1 0 40px;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute);border-radius:10px;padding:4px 2px}
+.day .tot{font-size:13px;color:var(--ink)}
+.stack{width:100%;max-width:46px;height:180px;flex:none;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center}
+.stack span{display:block;width:100%;flex:none}.stack span:last-of-type{border-radius:5px 5px 0 0}
+.day .tot{display:block;padding-bottom:3px;line-height:1.1}
+.day.out{opacity:.35}
+.day.pay{background:var(--payBg);box-shadow:inset 0 0 0 1.5px var(--pay)}
+.pm{font-size:11px;font-weight:700;color:var(--payInk);white-space:nowrap}
+.dl{white-space:nowrap}
+.legend{font-size:13px;color:var(--mute);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.key{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.key i.kp{background:var(--payBg);box-shadow:inset 0 0 0 1.5px var(--pay)}.key.dim{color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.payBox{background:var(--payBg);border:1.5px solid var(--pay);border-radius:14px;padding:12px 16px;margin-bottom:18px;color:var(--payInk)}
+.payBox h2{font-size:17px;margin-bottom:4px;color:var(--payInk)}.payBox ul{margin:0;padding-left:18px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.of{display:flex;gap:10px;align-items:center}
+.thumb{width:46px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--sky)}
+.of b{display:block;font-weight:600}.of span{font-size:13px;color:var(--mute)}
+tr.o{cursor:pointer}tr.o:hover td{background:var(--soft)}
+tr.sub td{font-size:13px;color:var(--mute);padding:6px 8px 6px 64px;background:var(--soft)}
+tr.sub td.n{padding-left:8px}
+.share{height:6px;border-radius:9px;background:var(--sky);margin-top:4px;overflow:hidden}.share i{display:block;height:100%;background:var(--sea2)}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-s{display:none}}
+</style>
+  <section id="vRes" hidden>
+    <h2 class="sr">Resultados</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="payBox" id="payBox" hidden><h2>Días con la cuenta detenida por pago pendiente</h2><ul id="payList"></ul></div>
+    <div class="panel"><h2>Conversaciones por día y negocio</h2><div class="days" id="days"></div><div class="legend" id="legend"></div></div>
+    <div class="panel" id="bizPanel"><h2>Por negocio</h2><div class="scroll"><table id="bizT"></table></div></div>
+    <div class="panel"><h2>Ofertas y anuncios que trajeron las conversaciones</h2><div class="scroll"><table id="offT"></table></div><div class="legend">Toca una oferta para ver sus anuncios.</div></div>
+  </section>
+</main>
+
+<style>
+.todo{background:var(--card);border-top:1px solid var(--line);padding:26px 0 40px}
+.todo summary{cursor:pointer;font:700 22px Outfit,sans-serif;min-height:44px;display:flex;align-items:center;gap:10px}
+.todo summary small{font:500 15px Figtree,sans-serif;color:var(--mute)}
+.todo .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:16px}
+.todo h3{margin:0 0 6px;font-size:16px}
+.todo ul{margin:0;padding-left:18px;font-size:15px;color:var(--mute)}
+.todo li{margin:3px 0}.todo li b{color:var(--ink);font-weight:600}
+.admin{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--soft)}
+.admin p{margin:6px 0;font-size:15px}
+.foot{color:var(--mute);font-size:13px;padding:18px 0 34px}
+</style>
+<section class="todo" id="adminZone" hidden>
+  <div class="wrap">
+    <details id="todo"><summary>Pendientes para marketing <small id="todoN"></small></summary><div class="cols" id="todoCols"></div></details>
+    <div class="admin">
+      <h3>Imágenes de los anuncios</h3>
+      <p id="adminMsg">Trae de la carpeta de Drive las capturas que faltan y las deja guardadas en este tablero para todo el equipo.</p>
+      <button class="copy" id="sync">Importar imágenes desde Drive</button>
+    </div>
+  </div>
+</section>
+<div class="wrap foot" id="foot"></div>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.dlg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:20px 22px 22px}
+.dlg img,.dlg .phs{width:150px;aspect-ratio:4/5;border-radius:12px;object-fit:cover;background:var(--sky)}
+.dlg h2{font-size:22px;margin:4px 0 10px}
+.dlg dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:15px}
+.dlg dt{color:var(--mute)}.dlg dd{margin:0}
+.dlg .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mute)}
+@media(max-width:520px){.dlg{grid-template-columns:1fr}.dlg img,.dlg .phs{width:100%}}
+.big{max-width:min(720px,96vw)}.big img{display:block;width:100%;height:auto}
+</style>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<dialog id="zoom" class="big"><div id="zoomBox"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const LN={MDE:"Medellín",BOG:"Bogotá",AG:"Agencias",WED:"Wedding Planner"};
+const cop=n=>"$"+Math.round(n).toLocaleString("es-CO");
+const st={view:"ads",biz:"",q:"",status:"on",month:"",soon:false,from:"",to:"",open:new Set()};
+let D=null,IMG={},OFF={};
+const ICAL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const IPL='<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 19h19M3 14.5l4.5 1.2 5-2.6-6.8-5 2.2-.9 8.7 3.6 3.6-1.9c1.2-.6 2.4.6 1.6 1.6L19 13.2 7.6 18.3 3 14.5z"/></svg>';
+try{const s=JSON.parse(localStorage.getItem("at-f2")||"{}");st.view=s.view==="res"?"res":"ads";st.biz=s.biz||""}catch(e){}
+const save=()=>{try{localStorage.setItem("at-f2",JSON.stringify({view:st.view,biz:st.biz}))}catch(e){}};
+const admin=()=>location.hash==="#admin";
+
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("hola quiero quisiera mas info informacion viajar viaje ayudas planear organizar coordinar plan del los las con para por sobre saber conocer pasar regalas puedo obtener detalles este esta una que como".split(" "));
+const words=s=>new Set(norm(s).split(" ").filter(w=>w.length>2&&!STOP.has(w)));
+function greetScore(q,g){if(!g)return 0;if(norm(q)===norm(g))return 2;const a=words(q),b=words(g);if(!a.size||!b.size)return 0;let n=0;a.forEach(w=>{if(b.has(w))n++});return n/Math.max(a.size,b.size)}
+const imgOf=o=>{for(const id of o.imgs){if(IMG[id])return IMG[id]}return ""};
+const fmtD=s=>{const d=new Date(s+"T12:00:00");return `${d.getDate()} ${MESL[d.getMonth()].slice(0,3)}`};
+const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+function head(){const d=new Date(D.generated);
+ $("#stamp").textContent=`Actualizado el ${d.toLocaleDateString("es-CO",{day:"numeric",month:"long",timeZone:"America/Bogota"})} · resultados con días completos hasta el ${fmtD(D.last)}`;
+ $("#biz").innerHTML=[["","Todos"],["MDE","Medellín"],["BOG","Bogotá"],["AG","Agencias"],["WED","Wedding Planner"]].map(([k,t])=>`<button data-b="${k}" aria-pressed="${st.biz===k}">${t}</button>`).join("");
+ $("#biz").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.biz=b.dataset.b;save();head();render()});
+ ["#tA","#tR"].forEach(s=>$(s).setAttribute("aria-selected",String($(s).dataset.v===st.view)))}
+
+function months(){const set=new Map();D.offers.forEach(o=>{if(!o.start)return;let d=new Date(o.start+"T12:00:00");const e=new Date((o.end||o.start)+"T12:00:00");d.setDate(1);while(d<=e){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");set.set(k,`${MESL[d.getMonth()]} ${d.getFullYear()}`);d.setMonth(d.getMonth()+1)}});
+ [...set].sort().forEach(([k,v])=>{const op=document.createElement("option");op.value=k;op.textContent=v.charAt(0).toUpperCase()+v.slice(1);$("#month").append(op)})}
+const inMonth=(o,k)=>{if(!o.start)return false;const [y,m]=k.split("-").map(Number);const a=new Date(y,m-1,1),b=new Date(y,m,0,23);return new Date(o.start+"T12:00:00")<=b&&new Date((o.end||o.start)+"T12:00:00")>=a};
+const soon=o=>{if(!o.start)return false;const n=(new Date(o.start+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/864e5;return n>=0&&n<=30};
+
+/* ---------- Anuncios ---------- */
+function filtered(){const q=st.q.trim();D.offers.forEach(o=>o._g=false);
+ let list=D.offers.filter(o=>(!st.biz||o.line===st.biz)&&(st.status==="all"||o.status===st.status)&&(!st.month||inMonth(o,st.month))&&(!st.soon||soon(o)));
+ if(q){const nq=norm(q),long=nq.split(" ").length>=4;
+  const sc=list.map(o=>{const hay=norm([o.title,o.code,o.dates,o.greeting,LN[o.line]].join(" "));const hit=nq.split(" ").every(w=>hay.includes(w));const gs=long?greetScore(q,o.greeting):0;return{o,s:hit?1+gs:gs>=.45?gs:0,g:long&&gs>=.45}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const top=sc.length?sc[0].s:0,keep=long?sc.filter(x=>x.s>=top*.8):sc;keep.forEach(x=>x.o._g=x.g);return keep.map(x=>x.o)}
+ return list.sort((a,b)=>(a.start||"9999").localeCompare(b.start||"9999")||a.title.localeCompare(b.title,"es"))}
+
+function card(o){const src=imgOf(o);const tags=[`<span class="tag l">${esc(LN[o.line])}</span>`];
+ if(o.status==="off")tags.push('<span class="tag g">Apagado</span>');if(o._g)tags.push('<span class="tag m">Coincide con el saludo</span>');if(o.status==="on"&&soon(o))tags.push('<span class="tag s">Sale pronto</span>');
+ const shot=src?`<img src="${esc(src)}" alt="Anuncio de ${esc(o.title)}" loading="lazy">`:`<div class="ph" data-l="${o.line}">${IPL}<span>Imagen pendiente</span></div>`;
+ return `<article class="pass${o.status==="off"?" off":""}" data-id="${esc(o.id)}"><button class="shot" data-zoom="${src?esc(src):""}" aria-label="Ver imagen de ${esc(o.title)}">${shot}<div class="tags">${tags.join("")}</div></button>
+ <div class="body"><div class="code">${o.code?esc(o.code)+" · ":""}${esc(o.formats.join(", "))}</div><h2>${esc(o.title)}</h2>
+ <div class="when">${ICAL}<span>${esc(o.dates||"Sin fecha de viaje")}</span></div></div>
+ <div class="stub"><p class="${o.greeting?"":"none"}">${o.greeting?"“"+esc(o.greeting)+"”":"Sin saludo automático"}</p>
+ <div class="row">${o.greeting?`<button class="copy" data-copy="${esc(o.id)}">Copiar saludo</button>`:""}<button class="more" data-more="${esc(o.id)}">Detalles</button><span class="wa">WhatsApp ${esc(o.wa)}</span></div></div></article>`}
+
+function renderAds(){const g=$("#grid");
+ if(st.biz==="WED"){g.innerHTML=`<div class="empty"><h2>Wedding Planner</h2><p>${esc(D.wedding)}</p></div>`;$("#count").innerHTML="";return}
+ const list=filtered();
+ g.innerHTML=list.length?list.map(card).join(""):`<div class="empty"><h2>Nada coincide</h2><p>Prueba con otra palabra o quita algún filtro.</p><button class="linkbtn" data-clear>Quitar filtros</button></div>`;
+ const on=st.q||st.month||st.soon||st.status!=="on";
+ $("#count").innerHTML=`<span><b>${list.length}</b> ${list.length===1?"oferta":"ofertas"} ${st.status==="on"?"activas":st.status==="off"?"apagadas":""}${st.biz?" · "+esc(LN[st.biz]):""}</span>${on?'<button class="linkbtn" data-clear>Quitar filtros</button>':""}`}
+
+/* ---------- Resultados ---------- */
+function setRange(p){const L=D.last;if(p==="y"){st.from=st.to=L}else if(p==="7"){st.to=L;st.from=addD(L,-6)<D.first?D.first:addD(L,-6)}else{st.from=D.first;st.to=L}
+ $("#dFrom").value=st.from;$("#dTo").value=st.to;render()}
+const COL={MDE:"var(--c-mde)",BOG:"var(--c-bog)",AG:"var(--c-ag)"};
+function payHours(day){let h=0,notes=[];(D.pay||[]).forEach(p=>{const a=new Date(day+"T00:00"),b=new Date(addD(day,1)+"T00:00"),s=new Date(p.s),e=new Date(p.e);const x=Math.max(a,s),y=Math.min(b,e);if(y>x){h+=(y-x)/36e5;notes.push(`${p.s.slice(11)}${p.s.slice(0,10)===day?"":" (día anterior)"} – ${p.e.slice(0,10)===day?p.e.slice(11):"fin del día"}`)}});return{h,notes}}
+function renderRes(){
+ const M=D.money!==false;
+ if(st.biz==="WED"){$("#kpis").innerHTML="";$("#days").innerHTML=`<div class="empty"><h2>Wedding Planner</h2><p>${esc(D.wedding)}</p></div>`;$("#legend").innerHTML="";$("#bizT").innerHTML="";$("#offT").innerHTML="";$("#count").innerHTML="";$("#bizPanel").hidden=true;$("#payBox").hidden=true;return}
+ const f=st.from,t=st.to,ok=a=>D.ads[a]&&(!st.biz||D.ads[a][2]===st.biz);
+ const C_=r=>M?r[3]:r[2],S_=r=>M?r[2]:0;
+ const rows=D.daily.filter(r=>r[0]>=f&&r[0]<=t&&ok(r[1]));
+ const S=rows.reduce((a,r)=>a+S_(r),0),C=rows.reduce((a,r)=>a+C_(r),0);
+ const nd=Math.round((new Date(t+"T12:00")-new Date(f+"T12:00"))/864e5)+1;
+ const adsWith=new Set(rows.filter(r=>C_(r)>0).map(r=>r[1])).size;
+ const k=[["Conversaciones",C.toLocaleString("es-CO")],["Promedio diario",(C/nd).toLocaleString("es-CO",{maximumFractionDigits:0})]];
+ if(M)k.push(["Inversión",cop(S)],["Costo por conversación",C?cop(S/C):"—"]);else k.push(["Anuncios con conversaciones",adsWith],["Días del periodo",nd]);
+ $("#kpis").innerHTML=k.map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join("");
+ const all=[];for(let d=D.first;d<=D.last;d=addD(d,1))all.push(d);
+ const per={};D.daily.filter(r=>ok(r[1])).forEach(r=>{const l=D.ads[r[1]][2];const p=per[r[0]]||(per[r[0]]={MDE:0,BOG:0,AG:0,s:0});p[l]+=C_(r);p.s+=S_(r)});
+ const tot=d=>{const p=per[d];return p?p.MDE+p.BOG+p.AG:0};const mx=Math.max(1,...all.map(tot));
+ const lines=st.biz?[st.biz]:["MDE","BOG","AG"];
+ $("#days").innerHTML=all.map(d=>{const p=per[d]||{MDE:0,BOG:0,AG:0,s:0},T=tot(d),inr=d>=f&&d<=t,ph=payHours(d);
+  const segs=lines.map(l=>p[l]?`<span style="height:${p[l]/mx*100}%;background:${COL[l]}"></span>`:"").join("");
+  const tip=`${fmtD(d)}: ${T} conversaciones`+(st.biz?"":` (Medellín ${p.MDE}, Bogotá ${p.BOG}, Agencias ${p.AG})`)+(M?`, ${cop(p.s)}`:"")+(ph.h?` · Cuenta sin publicar por pago pendiente ${Math.round(ph.h)} h`:"");
+  return `<div class="day${inr?"":" out"}${ph.h?" pay":""}" title="${esc(tip)}"><div class="stack">${segs||'<span style="height:1%;background:var(--line)"></span>'}<b class="tot">${T}</b></div><span class="dl">${fmtD(d)}</span>${ph.h?`<span class="pm">Pago ${Math.round(ph.h)} h</span>`:""}</div>`}).join("");
+ $("#legend").innerHTML=(st.biz?"":lines.map(l=>`<span class="key"><i style="background:${COL[l]}"></i>${LN[l]}</span>`).join(""))+`<span class="key"><i class="kp"></i>Día con la cuenta detenida por pago pendiente</span><span class="key dim">Los días fuera del periodo elegido se ven atenuados.</span>`;
+ const pays=(D.pay||[]).filter(p=>p.e.slice(0,10)>=f&&p.s.slice(0,10)<=t);
+ $("#payBox").hidden=!pays.length;
+ $("#payList").innerHTML=pays.map(p=>{const s=new Date(p.s),e=new Date(p.e),h=Math.round((e-s)/36e5);return `<li><b>${fmtD(p.s.slice(0,10))} ${p.s.slice(11)}</b> → <b>${p.e.slice(0,10)===p.s.slice(0,10)?"":fmtD(p.e.slice(0,10))+" "}${p.e.slice(11)}</b> · ${h} horas sin publicar (${esc(p.cuenta||"")})</li>`}).join("");
+ $("#bizPanel").hidden=!!st.biz;
+ if(!st.biz){const B={};rows.forEach(r=>{const l=D.ads[r[1]][2];const b=B[l]||(B[l]={c:0,s:0});b.c+=C_(r);b.s+=S_(r)});
+  $("#bizT").innerHTML=`<thead><tr><th>Negocio</th><th class="n">Conversaciones</th><th class="n">Promedio diario</th>${M?'<th class="n">Inversión</th><th class="n">Costo por conv.</th>':""}</tr></thead><tbody>`+["MDE","BOG","AG"].map(l=>{const b=B[l]||{c:0,s:0};return `<tr><td><span class="dot" style="background:${COL[l]}"></span>${LN[l]} <span class="code">· WhatsApp ${esc(({MDE:"313 833 0155",BOG:"304 259 9843",AG:"302 414 9818"})[l])}</span></td><td class="n">${b.c}</td><td class="n">${(b.c/nd).toFixed(0)}</td>${M?`<td class="n">${cop(b.s)}</td><td class="n">${b.c?cop(b.s/b.c):"—"}</td>`:""}</tr>`}).join("")+`<tr><td><span class="dot" style="background:var(--line)"></span>Wedding Planner</td><td class="n" colspan="${M?4:2}">Sin datos (cuenta no disponible aún)</td></tr></tbody>`}
+ const O={};rows.forEach(r=>{const [oid,name]=D.ads[r[1]];const o=O[oid]||(O[oid]={c:0,s:0,ads:{}});o.c+=C_(r);o.s+=S_(r);const a=o.ads[r[1]]||(o.ads[r[1]]={n:name,c:0,s:0});a.c+=C_(r);a.s+=S_(r)});
+ const list=Object.entries(O).filter(([,o])=>o.c>0||M).sort((a,b)=>b[1].c-a[1].c||b[1].s-a[1].s);const mc=Math.max(1,...list.map(x=>x[1].c));
+ $("#offT").innerHTML=list.length?`<thead><tr><th>Oferta</th><th class="n">Conv.</th>${M?'<th class="n">Inversión</th><th class="n hide-s">Costo por conv.</th>':'<th class="n hide-s">% del total</th>'}</tr></thead><tbody>`+list.map(([oid,o])=>{const of=OFF[oid],src=of?imgOf(of):"",open=st.open.has(oid);
+  const sub=open?Object.values(o.ads).filter(a=>a.c>0||M).sort((a,b)=>b.c-a.c||b.s-a.s).map(a=>`<tr class="sub"><td>${esc(a.n)}</td><td class="n">${a.c}</td>${M?`<td class="n">${cop(a.s)}</td><td class="n hide-s">${a.c?cop(a.s/a.c):"—"}</td>`:`<td class="n hide-s">${C?Math.round(a.c/C*100):0}%</td>`}</tr>`).join(""):"";
+  const na=Object.values(o.ads).filter(a=>a.c>0||M).length;
+  return `<tr class="o" data-o="${esc(oid)}" aria-expanded="${open}"><td><div class="of">${src?`<img class="thumb" src="${esc(src)}" alt="" loading="lazy">`:`<span class="thumb"></span>`}<div><b>${esc(of?of.title:oid)}</b><span>${esc(LN[of?of.line:""]||"")} · ${na} anuncio${na>1?"s":""}${of&&of.status==="off"?" · apagado":""}</span><div class="share"><i style="width:${Math.round(o.c/mc*100)}%"></i></div></div></div></td><td class="n"><b>${o.c}</b></td>${M?`<td class="n">${cop(o.s)}</td><td class="n hide-s">${o.c?cop(o.s/o.c):"—"}</td>`:`<td class="n hide-s">${C?Math.round(o.c/C*100):0}%</td>`}</tr>${sub}`}).join("")+"</tbody>":`<tbody><tr><td>No hay conversaciones en estas fechas.</td></tr></tbody>`;
+ $("#count").innerHTML=`<span>Del <b>${fmtD(f)}</b> al <b>${fmtD(t)}</b> · ${nd} día${nd>1?"s":""}${st.biz?" · "+esc(LN[st.biz]):" · todos los negocios"}</span>`}
+
+function render(){if(!D)return;const ads=st.view==="ads";$("#vAds").hidden=!ads;$("#vRes").hidden=ads;$("#barAds").hidden=!ads;$("#barRes").hidden=ads;ads?renderAds():renderRes()}
+function clear(){Object.assign(st,{q:"",month:"",soon:false,status:"on"});$("#q").value="";$("#qx").hidden=true;$("#month").value="";$("#fSoon").setAttribute("aria-pressed","false");segSet();render()}
+const segSet=()=>$("#stSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===st.status)));
+
+function todo(){const L=(t,arr,fn)=>arr.length?`<div><h3>${t} (${arr.length})</h3><ul>${arr.map(fn).join("")}</ul></div>`:"";const os=D.offers.filter(o=>o.status==="on"),nm=o=>`<b>${esc(o.title)}</b> · ${esc(LN[o.line])}`;
+ const nog=os.filter(o=>!o.greeting),noimg=os.filter(o=>!imgOf(o)),past=os.filter(o=>o.end&&o.end<todayStr());const g={};os.forEach(o=>{if(o.greeting){const k=o.line+"|"+o.greeting;(g[k]=g[k]||[]).push(o)}});const dup=Object.values(g).filter(a=>a.length>1);
+ $("#todoCols").innerHTML=L("Activos con fecha de viaje pasada",past,o=>`<li>${nm(o)} (${esc(o.dates)})</li>`)+L("Activos sin saludo automático",nog,o=>`<li>${nm(o)}</li>`)+L("Mismo saludo en varias ofertas",dup,a=>`<li>${a.map(o=>"<b>"+esc(o.title)+"</b>").join(", ")} · ${esc(LN[a[0].line])}</li>`)+L("Activos sin imagen",noimg,o=>`<li>${nm(o)}${o.code?" · "+esc(o.code):""}${o.imgs.length?"":" (no hay captura en Drive)"}</li>`);
+ $("#todoN").textContent=`${past.length+nog.length+dup.length+noimg.length} puntos`}
+
+function detail(id){const o=D.offers.find(x=>x.id===id);if(!o)return;const src=imgOf(o);
+ $("#dlgBody").innerHTML=`<button class="x" aria-label="Cerrar">×</button><div class="dlg">${src?`<img src="${esc(src)}" alt="Anuncio de ${esc(o.title)}">`:`<div class="phs"></div>`}<div><div class="code">${esc(LN[o.line])}${o.code?" · "+esc(o.code):""}${o.status==="off"?" · Apagado":""}</div><h2>${esc(o.title)}</h2>
+ <dl><dt>Fecha de viaje</dt><dd>${esc(o.dates||"—")}</dd><dt>Saludo</dt><dd>${esc(o.greeting||"Sin saludo automático")}</dd><dt>WhatsApp</dt><dd>${esc(o.wa)}</dd></dl></div></div>`;
+ $("#dlgBody .x").onclick=()=>$("#dlg").close();$("#dlg").showModal()}
+
+$("#grid").addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),m=e.target.closest("[data-more]"),z=e.target.closest("[data-zoom]"),k=e.target.closest("[data-clear]");
+ if(k)return clear();
+ if(c){const o=D.offers.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(o.greeting);c.textContent="Copiado";c.classList.add("done")}catch(err){c.textContent="Selecciona el texto"}setTimeout(()=>{c.textContent="Copiar saludo";c.classList.remove("done")},1600)}
+ else if(m)detail(m.dataset.more);
+ else if(z){if(z.dataset.zoom){$("#zoomBox").innerHTML=`<img src="${esc(z.dataset.zoom)}" alt="Imagen del anuncio ampliada">`;$("#zoom").showModal()}else detail(z.closest(".pass").dataset.id)}});
+$("#count").addEventListener("click",e=>{if(e.target.closest("[data-clear]"))clear()});
+$("#offT").addEventListener("click",e=>{const r=e.target.closest("tr.o");if(!r)return;const id=r.dataset.o;st.open.has(id)?st.open.delete(id):st.open.add(id);renderRes()});
+$("#zoom").onclick=()=>$("#zoom").close();
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
+let tq;$("#q").addEventListener("input",e=>{clearTimeout(tq);$("#qx").hidden=!e.target.value;tq=setTimeout(()=>{st.q=e.target.value;render()},120)});
+$("#qx").onclick=()=>{$("#q").value="";st.q="";$("#qx").hidden=true;render();$("#q").focus()};
+$("#month").onchange=e=>{st.month=e.target.value;render()};
+$("#fSoon").onclick=()=>{st.soon=!st.soon;$("#fSoon").setAttribute("aria-pressed",String(st.soon));render()};
+$("#stSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.status=b.dataset.s;segSet();render()});
+$("#presets").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setRange(b.dataset.p)});
+const fixRange=()=>{if(st.from>st.to){const x=st.from;st.from=st.to;st.to=x;$("#dFrom").value=st.from;$("#dTo").value=st.to}render()};
+$("#dFrom").onchange=e=>{st.from=e.target.value||D.first;fixRange()};$("#dTo").onchange=e=>{st.to=e.target.value||D.last;fixRange()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{st.view=b.dataset.v;save();head();render();try{if(location.hash!=="#admin")history.replaceState(null,"","#"+(st.view==="res"?"resultados":"anuncios"))}catch(e){}});
+
+/* Imágenes guardadas en el tablero: mapa en data.json y en la base de datos del tablero */
+async function loadImgs(){if(!window.claude)return;try{const db=await claude.use("db");if(!db)return;
+ db.collection("img").onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(v&&v.fileId&&v.asset)IMG[v.fileId]="/_blob/"+v.asset});render();if(admin())todo()},()=>{})}catch(e){}}
+function b64(r){for(const b of (r.content||[]))if(b.type==="image"&&b.data)return b.data;let best="";const walk=v=>{if(typeof v==="string"){if(v.length>best.length)best=v}else if(v&&typeof v==="object")Object.values(v).forEach(walk)};walk(r.payload);if(!best)walk(r.content);
+ best=best.replace(/^data:[^,]+,/,"").replace(/\s/g,"");return /^[A-Za-z0-9+/=_-]{200,}$/.test(best)?best.replace(/-/g,"+").replace(/_/g,"/"):""}
+async function sync(){const btn=$("#sync"),msg=$("#adminMsg");btn.disabled=true;
+ const [mcp,assets,db]=await Promise.all(["mcp","assets","db"].map(n=>window.claude?claude.use(n).catch(()=>null):null));
+ if(!mcp||!assets||!db){msg.textContent="Esta vista no puede importar imágenes. Ábrela desde claude.ai con tu cuenta (dueño del tablero).";btn.disabled=false;return}
+ const ids=[...new Set(D.offers.flatMap(o=>o.imgs))].filter(id=>!IMG[id]);let ok=0,bad=0;
+ if(!ids.length){msg.textContent="Todas las capturas de Drive ya están en el tablero.";btn.disabled=false;return}
+ for(const [i,id] of ids.entries()){msg.textContent=`Importando ${i+1} de ${ids.length}…`;
+  try{const r=await mcp.callTool("Google Drive","download_file_content",{fileId:id});const s=b64(r);if(!s)throw{code:"sin_datos"};
+   const bin=atob(s),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+   const up=await assets.upload(new Blob([u],{type:"image/jpeg"}));await db.doc("img/"+id).set({fileId:id,asset:up.id,at:Date.now()});IMG[id]="/_blob/"+up.id;ok++;render()}
+  catch(e){bad++;const c=e&&e.code;if(["needs_reauth","server_not_connected","not_in_manifest","approval_required"].includes(c)){msg.textContent=c==="needs_reauth"?"Vuelve a conectar Google Drive en claude.ai › Configuración › Conectores y repite.":c==="server_not_connected"?"Conecta Google Drive en claude.ai › Configuración › Conectores y repite.":"Hace falta que permitas Google Drive para este tablero. Pulsa el botón de nuevo y acepta.";btn.disabled=false;return}}}
+ msg.textContent=`Listo: ${ok} imágenes importadas${bad?`, ${bad} no se pudieron leer`:""}.`;btn.disabled=false;todo()}
+$("#sync").onclick=sync;
+const showAdmin=()=>{$("#adminZone").hidden=!(admin()&&window.claude);if(admin()&&D)todo()};window.addEventListener("hashchange",showAdmin);
+
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;for(const [k,v] of Object.entries(d.imgs||{}))IMG[k]="/_blob/"+v;if(d.imgBase)d.offers.forEach(o=>o.imgs.forEach(i=>{if(!IMG[i])IMG[i]=d.imgBase+encodeURIComponent(i)}));if(location.hash==="#resultados")st.view="res";else if(location.hash==="#anuncios")st.view="ads";OFF=Object.fromEntries(d.offers.map(o=>[o.id,o]));
+ st.from=d.first;st.to=d.last;$("#dFrom").value=st.from;$("#dTo").value=st.to;["#dFrom","#dTo"].forEach(s=>{$(s).min=d.first;$(s).max=d.last});
+ $("#foot").textContent=`Fuente: Meta Ads (cuenta MARKETING APPLE TRAVEL). Datos desde el 1 de diciembre de 2026; cada día se suma completo después de las 12 a. m. Una tarjeta por oferta y negocio; los anuncios de la misma oferta se agrupan.`;
+ head();months();segSet();render();showAdmin();loadImgs()})
+ .catch(()=>{$("#grid").innerHTML='<div class="empty"><h2>No se pudieron cargar los anuncios</h2><p>Recarga la página en un momento.</p></div>';$("#stamp").textContent=""});
+}
+</script>
+</body>
+</html>
