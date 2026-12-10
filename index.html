@@ -374,6 +374,7 @@ async function sync(){const btn=$("#sync"),msg=$("#adminMsg");btn.disabled=true;
   catch(e){bad++;const c=e&&e.code;if(["needs_reauth","server_not_connected","not_in_manifest","approval_required"].includes(c)){msg.textContent=c==="needs_reauth"?"Vuelve a conectar Google Drive en claude.ai › Configuración › Conectores y repite.":c==="server_not_connected"?"Conecta Google Drive en claude.ai › Configuración › Conectores y repite.":"Hace falta que permitas Google Drive para este tablero. Pulsa el botón de nuevo y acepta.";btn.disabled=false;return}}}
  msg.textContent=`Listo: ${ok} imágenes importadas${bad?`, ${bad} no se pudieron leer`:""}.`;btn.disabled=false;todo()}
 $("#sync").onclick=sync;
+window.addEventListener("hashchange",()=>{if(!D)return;if(location.hash==="#resultados")st.view="res";else if(location.hash==="#anuncios")st.view="ads";else return;save();head();render()});
 const showAdmin=()=>{$("#adminZone").hidden=!(admin()&&window.claude);if(admin()&&D)todo()};window.addEventListener("hashchange",showAdmin);
 
 fetch("data.json").then(r=>r.json()).then(d=>{D=d;for(const [k,v] of Object.entries(d.imgs||{}))IMG[k]="/_blob/"+v;if(d.imgBase)d.offers.forEach(o=>o.imgs.forEach(i=>{if(!IMG[i])IMG[i]=d.imgBase+encodeURIComponent(i)}));if(location.hash==="#resultados")st.view="res";else if(location.hash==="#anuncios")st.view="ads";OFF=Object.fromEntries(d.offers.map(o=>[o.id,o]));
